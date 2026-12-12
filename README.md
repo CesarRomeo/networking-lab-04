@@ -166,28 +166,64 @@ the following improvements:
 
 ## Failover and Reconvergence
 
-The redundant topology and OSPF cost configuration are
-implemented.
+To test network resilience, I manually disabled
+GigabitEthernet0/0 on R1, simulating a failure
+of the primary link between R1 and R2.
 
-The following tests are pending:
+OSPF automatically recalculated the available routes
+and selected the alternative path through R3.
 
-- Primary link failure
-- Automatic backup path selection
-- End-to-end connectivity after reconvergence
-- Primary link restoration
-- Automatic return to the preferred path
+### Failover Routing Table
 
-## AI Assistance & Personal Contribution
+![Failover Routing Table](screenshots/06-failover-routing-table.png)
 
-I personally configured, tested and troubleshot the network
-in Cisco Packet Tracer.
+### Connectivity Through the Backup Path
 
-I used ChatGPT to support topology planning, understand
-networking concepts, suggest configuration commands,
-assist with troubleshooting and structure the documentation.
+![Failover Connectivity](screenshots/07-failover-connectivity.png)
 
-This lab also marks my transition from uploading files through
-the GitHub web interface to using Git from the command line.
+After confirming connectivity between both sites,
+I restored the primary link using the `no shutdown`
+command.
+
+OSPF automatically selected the original path through R2
+again, as it had a lower accumulated cost.
+
+### Primary Path Restoration
+
+![Primary Path Restoration](screenshots/08-primary-path-restoration.png)
+
+### Restored Connectivity
+
+![Restored Connectivity](screenshots/09-restored-connectivity.png)
+
+### Test Results
+
+| Parameter | Normal | Link Failure | Restored |
+|---|---|---|---|
+| Path | R1-R2-R4 | R1-R3-R4 | R1-R2-R4 |
+| Next Hop | 10.0.0.2 | 10.0.0.10 | 10.0.0.2 |
+| OSPF Cost | 3 | 21 | 3 |
+| Connectivity | Successful | Successful | Successful |
+
+No manual routing changes were required during
+the failover or restoration process.
+
+Connectivity was verified after OSPF convergence.
+The exact convergence time was not measured.
+
+## Personal Contribution & AI Assistance
+
+I implemented the network topology, configured all routers
+and switches, managed IPv4 addressing, established OSPF
+adjacencies and adjusted routing costs.
+
+I performed connectivity tests, investigated configuration
+issues, verified automatic failover and documented the
+results. I also managed the project repository using Git
+from the command line.
+
+ChatGPT was used as a supplementary tool for technical
+guidance, command reference and documentation support.
 
 ## Previous Labs
 
